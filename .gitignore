@@ -1,3 +1,7 @@
 .DS_Store
-.workbuddy/
 *.swp
+.workbuddy/
+__pycache__/
+.env*
+node_modules/
+Tapnote.html
