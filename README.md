@@ -1,19 +1,71 @@
-# Tapnote
+# Tapnote 2.0.1
 
-Tap a rhythm, then find the melody by ear. Open **rhythm-editor.html** directly in a modern browser. No build step, account, samples or API keys required.
+先敲节奏，再凭听觉找到旋律。Tapnote 在本机编辑和播放音乐。它能独立运行，也可以在你主动发起操作时请求模型协助。
 
-## Try it
+## 打开工作室
 
-1. Tap Space to start. Hold for longer notes and release for rests. Click the active record button to finish. New takes append to the current track. Disable 1/16 snapping before recording for looser timing.
-2. Drag notes vertically to audition pitches, horizontally to move them, or drag the right edge to change length. Click empty space to draw. Arrow keys fine-tune the selected note, Delete removes it. Enter starts and stops playback.
-3. Try 载入示例 for a short melody. 生成伴奏 scores major and minor triads against the first track using note duration and downbeat emphasis. 舒缓 adds chords and bass. 律动 adds syncopation and arpeggios. Regenerating replaces accompaniment after confirmation. Undo restores earlier edits.
-4. Select a track to edit its notes, synth voice, volume or mute/solo state. MIDI exports audible tracks at 480 ticks per beat. MIDI players use their own instrument sounds.
-5. 保存工程 downloads editable JSON. The latest project also autosaves in browser storage when available. Save a copy before switching devices or opening a different file path.
+| 用法 | 启动方式 |
+| --- | --- |
+| 离线编辑 | 双击发行包内的 `Tapnote.html`，建议用桌面版 Chrome 或 Edge。所有采样已内嵌。 |
+| 使用模型或本机麦克风 | 解压完整包，在 Mac 上双击 `Start-Tapnote.command`，Windows 上运行 `Start-Tapnote.bat`。需要 Python 3.9 或更高版本。 |
+| 从终端启动 | 在项目目录执行 `python3 studio.py`。Windows 可用 `py -3 studio.py`。默认地址为 http://127.0.0.1:8764/ 。按 Ctrl+C 关闭。 |
+| 从源码构建 | 执行 `python3 build.py`。可单独分发生成的 HTML。静态托管时同时放置 `index.html`、`rhythm-editor.html` 和 `Tapnote.html`。模型功能需要本机启动器。 |
 
-## Limits
+如果 macOS 不允许直接运行下载的启动器，可在已解压目录执行上方 Python 命令。若默认端口已占用，可运行 `TAPNOTE_PORT=8765 python3 studio.py`。换端口、换文件路径或改用本地服务后，浏览器可能使用另一块存储空间。请先用 ⌘S / Ctrl+S 下载工程 JSON。
 
-- Local, deterministic accompaniment without a model or network calls. One triad per 4/4 bar. It cannot infer the melody you intended from rhythm alone.
-- 40–240 BPM, C2–B6, 512 beats, up to 4096 notes per track. Record one key at a time. Use the grid for chords.
-- Run `node test.cjs` with Node 18+ for smoke tests using a simulated clock and stubbed audio and DOM. Check real audio, drag interactions, file downloads and touch separately in a browser.
+## 第一次创作
 
-MIT
+1. 首次进入显示原创示例《潮汐微光》。直接按空格从空白工程开始。想试听示例，先按 Enter。以后点击左上方工程名可以新建、载入示例、打开历史工程和导入文件。
+2. 按住空格决定音长，松开留出停顿。按 Enter 结束本次录制，再按一次试听。默认自由节奏。右上角录制设置提供追加、插入、覆盖、叠录和按原速换算 BPM。先按录制键可以预听节拍器。
+3. 按 F 进入逐音找旋律模式，自动锁定节奏。左右键切换音符，上下键升降半音，Shift 加上下键升降八度。按空格单独试听，Shift+Enter 连同前后各两个音一起听。再按 F 返回。
+4. 在钢琴卷帘里点空白绘制，拖音符两端改长度，按 V 框选、B 绘制、E 擦除。Shift 点选多个音符，Delete 删除。⌘A/C/V/Z 或 Ctrl+A/C/V/Z 可全选、复制、粘贴至光标、撤销。Shift+⌘Z / Ctrl+Y 重做。
+5. 单击时间标尺定位，拖动标尺设置循环，L 开关循环。滚轮改变音域，横向滚动或 Shift+滚轮移动时间，⌘/Ctrl+滚轮缩放。点磁铁图标进行节奏校正或恢复原始时间。手动移动或拉伸后，该音符以修改后的时间为准。
+6. 点音轨旁的加号创建乐器。在专业模式调整力度、声像、混响、淡入、淡出和延音。底部可切换力度、虚拟琴键和全曲概览。M 为静音，S 为独奏。
+7. 生成伴奏时选择主旋律、风格和 A/B/C 和弦方案，可单独换掉任一小节的和弦。试听后再应用。重新生成时会保留手工修改过的伴奏小节。所有结果都可再编辑。
+
+## 哼唱与音频
+
+点击哼唱并允许麦克风访问，单独唱一条旋律，再按停止。支持从工程菜单导入 WAV / MP3 作同样的音高识别。录音在本机分析，转换成可编辑音符。单次约 90 秒，适合清唱，不支持多声部拆分。相邻同音之间需要短暂停顿，滑音和噪声可能需要手动校正。希望直接使用声音时，从乐器列表选择采样并载入短音频。自定义采样以 C4 为基准，最长 60 秒、11 MB，数据内嵌在工程 JSON。
+
+## AI 编辑
+
+从 2.0 更新时，请先保存工程，在旧版终端窗口按 Ctrl+C，然后从新版文件夹重新启动。打开设置确认显示 2.0.1。只刷新旧页面不会更新 Python 进程。使用相同端口和浏览器可继续访问原来的本机工程。
+
+本版在 macOS 的 Python 默认信任库为空、也没有指定自定义信任库时加载系统 CA 文件。不会关闭证书或主机名校验。若请求失败，界面会区分本地配置、DNS、连接、超时、证书、服务商 HTTP 状态和响应解析错误。可分享界面显示的错误代码或请求 ID。不要分享开发者工具里的请求体、请求头或 HAR 文件，其中可能有密钥和作品。
+
+使用本机启动器，点设置，选择 OpenAI、Claude、Gemini、DeepSeek、Compatible 或 Local，输入服务商提供的模型 ID 和所需的密钥。Compatible 使用完整 HTTPS 聊天补全地址，Local 对应本机的 OpenAI 兼容聊天补全地址。只使用你信任的服务。
+
+选中片段后按 ⌘K / Ctrl+K，选择编辑、续写或添加伴奏。试试“保留节奏，把这几个音改得更轻快”。续写从当前音轨末尾开始。编辑优先使用选中的音符，其次为标尺范围，最后为全轨。开启保留节奏时，音符数量和时间位置保持不变。
+
+- 仅点击生成时才会将指令、风格、速度、选段和有限的相邻音符上下文送往指定模型。不会上传录音、工程名或完整工程文件。第三方服务可能计费。
+- 密钥保留在当前标签页内存中，不写入工程或浏览器存储。更换服务会清空密钥。启动器只监听回环地址，无开放跨域接口。
+- 模型被要求提供两个候选。实际可用数量取决于有效回复。时间、音高、力度和轨数会被校验。无效回复不会更改工程。过长时请缩短选段。
+- 通过原版和新版切换试听，展开变更清单决定接受哪些音符或伴奏轨道，按 Esc 放弃。接受后仍可撤销。没有 API 时可使用全部本地编辑功能和九种规则伴奏。
+
+## 保存与交换
+
+工程自动保存在可用的 IndexedDB 中。最多保留 8 个本机历史版本，支持手动快照。存储受限时请主动保存 JSON。文件菜单支持重命名、复制和删除。旧版 JSON 支持直接导入。原始 1.x 编辑器保留在 legacy 下。
+
+- MIDI 支持常用的格式 0/1 和固定速度。导入采用首个速度，映射到本地音色库。变速曲线、弯音、踏板自动化及其他高级 MIDI 事件不做完整还原。导出为 480 PPQ，鼓组用通道 10，超过 15 条非鼓轨道时复用通道。
+- WAV 为 44.1 kHz、16 位立体声，保留 1.5 秒效果尾音。可指定起止拍，单次不超过 10 分钟。混音及 MIDI 遵循静音和独奏，分轨 ZIP 则包含所有轨道。分轨总时长限制为 35 分钟。单轨可由音轨菜单直接导出。
+- 工程上限为 64 轨、每轨 32,000 个音符、4,096 拍。当前采用 4/4。较老设备建议分段导出。浏览器后台限速可能干扰实时音频。
+- 录制和合成音色比例、浏览器解码器与 MIDI 播放器音色库会影响听感。采样准备期间有合成音色过渡。
+
+## 开发和验证
+
+```sh
+python3 build.py
+node --test tests/*.test.mjs
+python3 -m unittest discover -s tests -p 'test_*.py'
+```
+
+Node 20+ 和 Python 标准库即可运行默认测试。测试覆盖节奏录入、音高、编曲、往返文件、单声部合成信号、保存、AI 数据校验以及界面控制逻辑。控制器测试使用模拟 DOM 和 Web Audio 时钟，模型测试使用模拟响应。可选安装 @napi-rs/canvas 后设置 TAPNOTE_PAINT=1 运行画布像素测试，并在项目同级创建 work 目录。
+
+- src/core.mjs 负责工程校验、音符操作与伴奏。
+- src/sound.mjs 负责采样、合成、调度、音高检测和离线渲染。
+- src/formats.mjs 负责 MIDI、PCM WAV 和 ZIP。
+- src/assist.mjs 和 studio.py 负责候选变更与本机模型请求。
+- src/storage.mjs 负责自动保存与版本。src/app.mjs 负责交互和画布。
+- build.py 将模块按依赖顺序合并，图标、音源与许可随单文件一起发布。
+
+代码采用 MIT 许可。音色与图标另有授权，见 CREDITS.md 和 LUCIDE-LICENSE。
